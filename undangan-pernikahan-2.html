@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Undangan Pernikahan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1F2A37; --paper:#F7F5F0; --cream:#FFFFFF;
+    --gold:#B08D57; --gold-dark:#8a6c40; --line:rgba(31,42,55,0.12);
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:'Inter',sans-serif;}
+  .display{font-family:'Fraunces',serif;}
+  section{padding:50px 20px;max-width:520px;margin:0 auto;text-align:center;}
+  h2.title{font-family:'Fraunces',serif;font-size:24px;font-weight:600;margin:0 0 6px;}
+  .eyebrow{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--gold-dark);font-weight:700;margin-bottom:10px;}
+  .divider{width:40px;height:2px;background:var(--gold);margin:18px auto;}
+
+  /* ===================== 1. COVER (sampul) ===================== */
+  #cover{
+    position:fixed;inset:0;z-index:50;background:linear-gradient(rgba(31,42,55,0.55),rgba(31,42,55,0.75)),
+      url('https://picsum.photos/seed/wedding-cover/900/1600') center/cover;
+    color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;
+  }
+  #cover .eyebrow{color:var(--gold); opacity:0; animation: muncul 1s ease-out 0.1s forwards;}
+  #cover h1{font-family:'Fraunces',serif;font-size:34px;font-weight:600;margin:8px 0; opacity:0; animation: muncul 1s ease-out 0.35s forwards;}
+  #cover .dear{margin-top:40px;font-size:13px;opacity:0;letter-spacing:1px; animation: muncul 1s ease-out 0.6s forwards;}
+  #cover .guest-name{font-family:'Fraunces',serif;font-size:22px;font-weight:600;margin-top:4px; opacity:0; animation: muncul 1s ease-out 0.85s forwards;}
+  #cover button{
+    margin-top:40px;background:var(--gold);color:#fff;border:none;padding:14px 30px;
+    border-radius:30px;font-weight:700;font-size:14px;cursor:pointer;letter-spacing:1px;
+    opacity:0; animation: muncul 1s ease-out 1.1s forwards;
+  }
+
+  /* ===== animasi "muncul bergerak" — dipakai di cover ===== */
+  @keyframes muncul {
+    from { opacity: 0; transform: translateY(25px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ===== animasi muncul pas discroll — pakai transform + transition, dipicu JS ===== */
+  .reveal{
+    opacity:0;
+    transform: translateY(30px);
+    transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+  }
+  .reveal.show{
+    opacity:1;
+    transform: translateY(0);
+  }
+  body.opened #cover{display:none;}
+  body:not(.opened){overflow:hidden;height:100vh;}
+
+  /* ===================== couple / mempelai ===================== */
+  .couple-wrap{display:flex;flex-direction:column;gap:26px;margin-top:20px;}
+  .couple-card .name{font-family:'Fraunces',serif;font-size:22px;font-weight:600;margin:4px 0;}
+  .couple-card .fullname{font-size:14px;color:rgba(31,42,55,0.6);margin-bottom:6px;}
+  .couple-card .parents{font-size:13px;line-height:1.6;color:rgba(31,42,55,0.75);}
+  .amp{font-family:'Fraunces',serif;font-style:italic;font-size:26px;color:var(--gold);}
+
+  /* ===================== countdown ===================== */
+  .countdown{display:flex;justify-content:center;gap:14px;margin-top:20px;flex-wrap:wrap;}
+  .countdown .box{background:var(--cream);border:1px solid var(--line);border-radius:8px;padding:14px 16px;min-width:64px;}
+  .countdown .num{font-family:'Fraunces',serif;font-size:24px;font-weight:600;}
+  .countdown .lbl{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:rgba(31,42,55,0.55);}
+
+  /* ===================== acara ===================== */
+  .event-card{background:var(--cream);border:1px solid var(--line);border-radius:10px;padding:22px 20px;margin-top:16px;text-align:left;}
+  .event-card .ev-title{font-family:'Fraunces',serif;font-size:18px;font-weight:600;margin-bottom:8px;text-align:center;}
+  .event-card p{margin:4px 0;font-size:14px;}
+  .event-card .btn-maps{
+    display:inline-block;margin-top:12px;background:var(--ink);color:#fff;text-decoration:none;
+    padding:10px 18px;border-radius:6px;font-size:13px;font-weight:600;
+  }
+
+  /* ===================== love story ===================== */
+  .story-text{font-size:14.5px;line-height:1.9;color:rgba(31,42,55,0.85);}
+
+  /* ===================== gallery ===================== */
+  .gallery-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px;}
+  .gallery-grid img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:6px;cursor:pointer;}
+  .lightbox{position:fixed;inset:0;background:rgba(0,0,0,0.85);display:none;align-items:center;justify-content:center;z-index:80;padding:20px;}
+  .lightbox.show{display:flex;}
+  .lightbox img{max-width:100%;max-height:85vh;border-radius:6px;}
+  .lightbox .close{position:absolute;top:20px;right:24px;color:#fff;font-size:28px;cursor:pointer;}
+
+  /* ===================== gift / amplop ===================== */
+  .gift-card{background:var(--cream);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin-top:14px;text-align:left;}
+  .gift-card .bank{font-weight:700;font-size:14px;}
+  .gift-card .norek{font-family:monospace;font-size:16px;margin:4px 0;}
+  .gift-card .an{font-size:13px;color:rgba(31,42,55,0.6);margin-bottom:10px;}
+  .gift-card button{background:var(--gold);color:#fff;border:none;padding:8px 16px;border-radius:5px;font-size:12.5px;cursor:pointer;font-weight:700;}
+
+  /* ===================== RSVP & ucapan ===================== */
+  .rsvp-form input, .rsvp-form textarea{
+    width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:6px;font-size:14px;
+    font-family:'Inter',sans-serif;margin-bottom:10px;background:#fff;color:var(--ink);
+  }
+  .rsvp-form textarea{min-height:70px;resize:vertical;}
+  .rsvp-choice{display:flex;gap:10px;margin-bottom:12px;}
+  .rsvp-choice button{
+    flex:1;padding:11px;border-radius:6px;border:1px solid var(--line);background:#fff;font-weight:600;font-size:13px;cursor:pointer;
+  }
+  .rsvp-choice button.active{background:var(--ink);color:#fff;border-color:var(--ink);}
+  .rsvp-form .submit{width:100%;background:var(--gold);color:#fff;border:none;padding:13px;border-radius:6px;font-weight:700;cursor:pointer;}
+  .rsvp-stats{display:flex;justify-content:center;gap:24px;margin:16px 0;font-size:13px;color:rgba(31,42,55,0.65);}
+  .rsvp-stats b{display:block;font-family:'Fraunces',serif;font-size:20px;color:var(--ink);}
+  .wish-item{text-align:left;background:var(--cream);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:8px;}
+  .wish-item .wname{font-weight:700;font-size:13.5px;}
+  .wish-item .wbadge{font-size:10.5px;padding:2px 8px;border-radius:10px;margin-left:6px;}
+  .wish-item .wbadge.hadir{background:rgba(92,122,94,0.15);color:#5C7A5E;}
+  .wish-item .wbadge.tidak{background:rgba(168,69,47,0.12);color:#A8452F;}
+  .wish-item .wmsg{font-size:13.5px;margin-top:4px;color:rgba(31,42,55,0.8);}
+
+  /* ===================== QR check-in link ===================== */
+  .qr-card{background:var(--ink);color:#fff;border-radius:10px;padding:24px 20px;margin-top:16px;}
+  .qr-card a{
+    display:inline-block;margin-top:14px;background:var(--gold);color:#fff;text-decoration:none;
+    padding:12px 24px;border-radius:30px;font-weight:700;font-size:13px;
+  }
+
+  footer{text-align:center;padding:30px 20px 50px;font-size:12px;color:rgba(31,42,55,0.5);}
+
+  /* ===================== tombol musik ===================== */
+  #musicBtn{
+    position:fixed;bottom:18px;right:18px;z-index:60;width:46px;height:46px;border-radius:50%;
+    background:var(--ink);color:#fff;border:none;font-size:18px;cursor:pointer;
+  }
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+  1) COVER — muncul duluan, baca nama tamu dari URL (?to=Nama)
+     Contoh link ke tamu: index.html?to=Budi%20%26%20Keluarga
+============================================================ -->
+<div id="cover">
+  <div class="eyebrow">The Wedding of</div>
+  <h1 id="coverNames">Nama Mempelai</h1>
+  <div class="dear">Kepada Yth,</div>
+  <div class="guest-name" id="guestName">Bapak/Ibu/Saudara/i</div>
+  <button onclick="openInvitation()">Buka Undangan</button>
+</div>
+
+<!-- ============================================================
+  2) ISI UNDANGAN (baru kelihatan setelah tombol "Buka Undangan")
+============================================================ -->
+
+<section id="hero" style="padding-top:60px;">
+  <div class="eyebrow">Save The Date</div>
+  <h2 class="title" id="heroNames">Nama Mempelai</h2>
+  <div class="countdown" id="countdown"></div>
+</section>
+
+<section id="mempelai">
+  <div class="eyebrow">Bride &amp; Groom</div>
+  <h2 class="title reveal">Mempelai</h2>
+  <div class="divider"></div>
+  <div class="couple-wrap reveal">
+    <div class="couple-card">
+      <div class="name" id="brideNick">Nama Panggilan</div>
+      <div class="fullname" id="brideFull">Nama Lengkap</div>
+      <div class="parents" id="brideParents">Putri dari Bapak ... &amp; Ibu ...</div>
+    </div>
+    <div class="amp">&amp;</div>
+    <div class="couple-card">
+      <div class="name" id="groomNick">Nama Panggilan</div>
+      <div class="fullname" id="groomFull">Nama Lengkap</div>
+      <div class="parents" id="groomParents">Putra dari Bapak ... &amp; Ibu ...</div>
+    </div>
+  </div>
+</section>
+
+<section id="acara">
+  <div class="eyebrow">Wedding Event</div>
+  <h2 class="title">Acara</h2>
+  <div class="divider"></div>
+  <div class="event-card reveal">
+    <div class="ev-title">Akad Nikah</div>
+    <p id="akadDate">Hari, Tanggal</p>
+    <p id="akadTime">Jam</p>
+    <p id="akadLoc">Lokasi</p>
+    <a class="btn-maps" id="akadMaps" href="#" target="_blank">Lihat Lokasi</a>
+  </div>
+  <div class="event-card reveal">
+    <div class="ev-title">Resepsi</div>
+    <p id="resepsiDate">Hari, Tanggal</p>
+    <p id="resepsiTime">Jam</p>
+    <p id="resepsiLoc">Lokasi</p>
+    <a class="btn-maps" id="resepsiMaps" href="#" target="_blank">Lihat Lokasi</a>
+  </div>
+</section>
+
+<section id="story">
+  <div class="eyebrow">Our Story</div>
+  <h2 class="title">Kisah Cinta Kami</h2>
+  <div class="divider"></div>
+  <p class="story-text reveal" id="storyText">Ceritakan bagaimana kalian bertemu, dekat, hingga memutuskan menikah di sini...</p>
+</section>
+
+<section id="gallery">
+  <div class="eyebrow">Moments</div>
+  <h2 class="title">Galeri</h2>
+  <div class="divider"></div>
+  <div class="gallery-grid reveal" id="galleryGrid"></div>
+</section>
+
+<section id="gift">
+  <div class="eyebrow">Wedding Gift</div>
+  <h2 class="title">Amplop Digital</h2>
+  <div class="divider"></div>
+  <p style="font-size:13.5px;color:rgba(31,42,55,0.7);">Doa restu Anda adalah karunia yang berarti. Jika ingin memberi tanda kasih secara cashless, berikut nomor rekening kami.</p>
+  <div id="giftList"></div>
+</section>
+
+<section id="rsvp">
+  <div class="eyebrow">RSVP</div>
+  <h2 class="title">Konfirmasi Kehadiran &amp; Ucapan</h2>
+  <div class="divider"></div>
+  <div class="rsvp-stats">
+    <div><b id="statHadir">0</b>Hadir</div>
+    <div><b id="statTidak">0</b>Tidak Hadir</div>
+  </div>
+  <div class="rsvp-form reveal">
+    <input type="text" id="wishName" placeholder="Nama Anda">
+    <div class="rsvp-choice">
+      <button id="btnHadir" onclick="pilihKehadiran('hadir')">Hadir</button>
+      <button id="btnTidak" onclick="pilihKehadiran('tidak')">Tidak Hadir</button>
+    </div>
+    <textarea id="wishMsg" placeholder="Tulis ucapan &amp; doa..."></textarea>
+    <button class="submit" onclick="kirimUcapan()">Kirim</button>
+  </div>
+  <div id="wishList" style="margin-top:20px;"></div>
+</section>
+
+<section id="qr-checkin">
+  <div class="qr-card">
+    <div class="eyebrow" style="color:var(--gold);">QR Code</div>
+    <h2 class="title" style="color:#fff;">Check-in Tamu Pernikahan</h2>
+    <p style="font-size:13px;opacity:0.8;">Tunjukkan QR undangan Anda pada petugas di pintu masuk.</p>
+    <a href="https://damwebinstan.my.id/" target="_blank">Buka Halaman Check-in</a>
+  </div>
+</section>
+
+<footer>
+  <div class="amp" style="margin-bottom:10px;">With Love,</div>
+  <div id="footerNames">Nama Mempelai</div>
+</footer>
+
+<!-- lightbox galeri -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox(event)">
+  <span class="close" onclick="closeLightbox(event)">&times;</span>
+  <img id="lightboxImg" src="">
+</div>
+
+<button id="musicBtn" onclick="toggleMusic()">♪</button>
+<audio id="bgMusic" loop>
+  <!-- ganti src ini dengan file mp3 kamu sendiri, taruh di folder yang sama -->
+  <!-- <source src="musik.mp3" type="audio/mpeg"> -->
+</audio>
+
+<script>
+/* ============================================================
+   DATA UNDANGAN — ini satu-satunya bagian yang perlu kamu edit
+   buat ganti isi undangan. Semua tampilan di atas otomatis
+   ngambil dari sini.
+============================================================ */
+const WEDDING = {
+  brideNick: "Caca",
+  brideFull: "Shassya Aura R",
+  brideParents: "Putri pertama dari Bapak Taufik & Ibu Sri Widyaningsih",
+  groomNick: "Bob",
+  groomFull: "Chen Bo",
+  groomParents: "Putra pertama dari Bapak Chen Yongzhuo & Ibu Li Jiaju",
+
+  // Tanggal & jam acara (format ISO: YYYY-MM-DDTHH:mm:ss)
+  targetDate: "2026-08-08T14:00:00",
+
+  akad: {
+    date: "Sabtu, 08 Agustus 2026",
+    time: "14.00 WIB s/d Selesai",
+    location: "Kebun Inti Farm Bogor, Wedding Venue",
+    mapsLink: "https://maps.app.goo.gl/q1rdc2CYXt2YuGk18"
+  },
+  resepsi: {
+    date: "Sabtu, 08 Agustus 2026",
+    time: "18.00 WIB s/d Selesai",
+    location: "Kebun Inti Farm Bogor, Wedding Venue",
+    mapsLink: "https://maps.app.goo.gl/q1rdc2CYXt2YuGk18"
+  },
+
+  story: "Mungkin bukan kebetulan. Mungkin ini takdir. Tidak semua pertemuan mengubah hidupmu, tapi yang tak terduga terkadang mengubah segalanya. Begitulah kisah kami — dan karena itu kami di sini hari ini.",
+
+  // ganti link foto ini dengan foto asli kalian (upload ke folder "images/")
+  gallery: [
+    "https://picsum.photos/seed/wed-g1/500/500",
+    "https://picsum.photos/seed/wed-g2/500/500",
+    "https://picsum.photos/seed/wed-g3/500/500",
+    "https://picsum.photos/seed/wed-g4/500/500",
+    "https://picsum.photos/seed/wed-g5/500/500",
+    "https://picsum.photos/seed/wed-g6/500/500"
+  ],
+
+  gifts: [
+    { bank: "BCA", norek: "8721500233", an: "Shassya Aura R" },
+    { bank: "DANA", norek: "081234567890", an: "Chen Bo" }
+  ]
+};
+
+/* ============================================================
+   Isi otomatis semua bagian dari data di atas
+============================================================ */
+function isiTampilan(){
+  const namaLengkap = WEDDING.brideNick + " & " + WEDDING.groomNick;
+  document.getElementById("coverNames").textContent = namaLengkap;
+  document.getElementById("heroNames").textContent = namaLengkap;
+  document.getElementById("footerNames").textContent = namaLengkap;
+
+  document.getElementById("brideNick").textContent = WEDDING.brideNick;
+  document.getElementById("brideFull").textContent = WEDDING.brideFull;
+  document.getElementById("brideParents").textContent = WEDDING.brideParents;
+  document.getElementById("groomNick").textContent = WEDDING.groomNick;
+  document.getElementById("groomFull").textContent = WEDDING.groomFull;
+  document.getElementById("groomParents").textContent = WEDDING.groomParents;
+
+  document.getElementById("akadDate").textContent = WEDDING.akad.date;
+  document.getElementById("akadTime").textContent = WEDDING.akad.time;
+  document.getElementById("akadLoc").textContent = WEDDING.akad.location;
+  document.getElementById("akadMaps").href = WEDDING.akad.mapsLink;
+
+  document.getElementById("resepsiDate").textContent = WEDDING.resepsi.date;
+  document.getElementById("resepsiTime").textContent = WEDDING.resepsi.time;
+  document.getElementById("resepsiLoc").textContent = WEDDING.resepsi.location;
+  document.getElementById("resepsiMaps").href = WEDDING.resepsi.mapsLink;
+
+  document.getElementById("storyText").textContent = WEDDING.story;
+
+  document.getElementById("galleryGrid").innerHTML = WEDDING.gallery.map((src, i) =>
+    `<img src="${src}" onclick="openLightbox('${src}')">`
+  ).join("");
+
+  document.getElementById("giftList").innerHTML = WEDDING.gifts.map((g, i) => `
+    <div class="gift-card">
+      <div class="bank">${g.bank}</div>
+      <div class="norek" id="norek${i}">${g.norek}</div>
+      <div class="an">a.n. ${g.an}</div>
+      <button onclick="copyNorek('${g.norek}', this)">Salin Nomor</button>
+    </div>`).join("");
+}
+
+/* ---------- 1) Sapaan nama tamu dari URL (?to=Nama) ---------- */
+function tampilkanNamaTamu(){
+  const params = new URLSearchParams(window.location.search);
+  const nama = params.get("to");
+  if(nama){
+    document.getElementById("guestName").textContent = decodeURIComponent(nama);
+  }
+}
+
+/* ---------- 2) Buka undangan (klik dari cover) ---------- */
+function openInvitation(){
+  document.body.classList.add("opened");
+  window.scrollTo(0,0);
+  const audio = document.getElementById("bgMusic");
+  if(audio.querySelector("source")) audio.play().catch(()=>{});
+  aktifkanScrollReveal();
+}
+
+/* ---------- 3) Countdown ---------- */
+function updateCountdown(){
+  const target = new Date(WEDDING.targetDate).getTime();
+  const now = Date.now();
+  const diff = Math.max(0, target - now);
+  const d = Math.floor(diff / 86400000);
+  const h = Math.floor(diff % 86400000 / 3600000);
+  const m = Math.floor(diff % 3600000 / 60000);
+  const s = Math.floor(diff % 60000 / 1000);
+  document.getElementById("countdown").innerHTML = [
+    [d,"Hari"], [h,"Jam"], [m,"Menit"], [s,"Detik"]
+  ].map(([val,lbl]) => `<div class="box"><div class="num">${String(val).padStart(2,'0')}</div><div class="lbl">${lbl}</div></div>`).join("");
+}
+
+/* ---------- 4) Galeri lightbox ---------- */
+function openLightbox(src){
+  document.getElementById("lightboxImg").src = src;
+  document.getElementById("lightbox").classList.add("show");
+}
+function closeLightbox(e){
+  document.getElementById("lightbox").classList.remove("show");
+}
+
+/* ---------- 5) Copy nomor rekening ---------- */
+async function copyNorek(norek, btn){
+  try{
+    await navigator.clipboard.writeText(norek);
+    const old = btn.textContent;
+    btn.textContent = "Tersalin!";
+    setTimeout(()=>btn.textContent = old, 1500);
+  }catch(e){ alert("Nomor rekening: " + norek); }
+}
+
+/* ---------- 6) Musik ---------- */
+function toggleMusic(){
+  const audio = document.getElementById("bgMusic");
+  if(audio.paused) audio.play().catch(()=>{}); else audio.pause();
+}
+
+/* ---------- 7) RSVP & ucapan (tersimpan bareng buat semua tamu) ---------- */
+const WISH_KEY = "wedding-wishes"; // ganti jadi unik per acara kalau dipakai utk banyak pernikahan
+let kehadiranTerpilih = null;
+let wishes = [];
+
+function pilihKehadiran(status){
+  kehadiranTerpilih = status;
+  document.getElementById("btnHadir").classList.toggle("active", status==="hadir");
+  document.getElementById("btnTidak").classList.toggle("active", status==="tidak");
+}
+
+async function loadWishes(){
+  try{
+    const r = await window.storage.get(WISH_KEY, true);
+    wishes = r ? JSON.parse(r.value) : [];
+  }catch(e){ wishes = []; }
+  renderWishes();
+}
+async function saveWishes(){
+  try{ await window.storage.set(WISH_KEY, JSON.stringify(wishes), true); }
+  catch(e){ alert("Gagal menyimpan ucapan, coba lagi."); }
+}
+function renderWishes(){
+  const hadir = wishes.filter(w=>w.status==="hadir").length;
+  const tidak = wishes.filter(w=>w.status==="tidak").length;
+  document.getElementById("statHadir").textContent = hadir;
+  document.getElementById("statTidak").textContent = tidak;
+  document.getElementById("wishList").innerHTML = wishes.slice().reverse().map(w => `
+    <div class="wish-item">
+      <span class="wname">${escapeHtml(w.name)}</span>
+      <span class="wbadge ${w.status==='hadir'?'hadir':'tidak'}">${w.status==='hadir'?'Hadir':'Tidak Hadir'}</span>
+      <div class="wmsg">${escapeHtml(w.message)}</div>
+    </div>`).join("");
+}
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+async function kirimUcapan(){
+  const name = document.getElementById("wishName").value.trim();
+  const msg = document.getElementById("wishMsg").value.trim();
+  if(!name || !kehadiranTerpilih || !msg){
+    alert("Isi nama, pilih kehadiran, dan tulis ucapan dulu ya.");
+    return;
+  }
+  wishes.push({ name, status: kehadiranTerpilih, message: msg, time: Date.now() });
+  await saveWishes();
+  renderWishes();
+  document.getElementById("wishName").value = "";
+  document.getElementById("wishMsg").value = "";
+  kehadiranTerpilih = null;
+  document.getElementById("btnHadir").classList.remove("active");
+  document.getElementById("btnTidak").classList.remove("active");
+}
+
+/* ---------- 8) Animasi muncul pas discroll ---------- */
+function aktifkanScrollReveal(){
+  const semuaElemen = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if(entry.isIntersecting){
+        entry.target.classList.add('show');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.2 });
+  semuaElemen.forEach(el => observer.observe(el));
+}
+
+/* ---------- inisialisasi ---------- */
+isiTampilan();
+tampilkanNamaTamu();
+updateCountdown();
+setInterval(updateCountdown, 1000);
+loadWishes();
+</script>
+</body>
+</html>
